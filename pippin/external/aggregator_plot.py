@@ -48,7 +48,7 @@ def plot_prob_acc(df, output_dir, index):
     for c, col in zip(columns, colours):
         data, truth = _get_data_and_truth(df[c], df["IA"])
         actual_prob, _, _ = binned_statistic(
-            data, truth.astype(np.float), bins=prob_bins, statistic="mean"
+            data, truth.astype(float), bins=prob_bins, statistic="mean"
         )
         ax.plot(bin_center, actual_prob, label=c, c=col)
     ax.plot(prob_bins, prob_bins, label="Expected", color="k", ls="--")

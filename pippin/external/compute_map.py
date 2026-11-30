@@ -93,7 +93,7 @@ def rejstd(x, debug=False):
     s = np.std(x)
     n = x.size
     if n < 15:
-        return np.NaN
+        return np.nan
     return s
 
 
@@ -112,7 +112,7 @@ def rejmean(x, debug=False):
     s = np.mean(x)
     n = x.size
     if n < 15:
-        return np.NaN
+        return np.nan
     return s
 
 
