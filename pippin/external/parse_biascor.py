@@ -92,8 +92,8 @@ def parse_m0diffs(args):
         logging.debug(f"Parsing m0diff {path}")
         df = pd.read_csv(path, delim_whitespace=True, comment="#")
 
-        ol_ref = np.NaN
-        w_ref = np.NaN
+        ol_ref = np.nan
+        w_ref = np.nan
 
         with gzip.open(path, "rt") as f:
             for line in f.read().splitlines():
