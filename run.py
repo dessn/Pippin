@@ -185,6 +185,10 @@ def run(args):
         config_filename, logging_folder, args
     )
 
+    logger = get_logger()
+    logger.info(f"Original input config file: {yaml_path}")
+    logger.info(f"Original input config directory: {os.path.dirname(yaml_path)}")
+
     for i, d in enumerate(global_config["DATA_DIRS"]):
         logging.debug(f"Data directory {i + 1} set as {d}")
         assert d is not None, (
@@ -208,7 +212,11 @@ def run(args):
     if args.start is not None:
         args.refresh = True
     # --fast only affects 1_SIM (read in SNANASimulation._run); not part of the hash.
-    get_config()["FAST"] = args.fast
+    # If a previous run used --fast (SIM(FAST) in pippin_status.txt), it is re-enabled automatically.
+    if args.fast:
+        get_config()["FAST"] = True
+    else:
+        manager.check_fast_from_dashboard()
     manager.set_start(args.start)
     manager.set_finish(args.finish)
     manager.set_force_refresh(args.refresh)
