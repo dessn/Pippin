@@ -314,6 +314,24 @@ class Manager:
             status = "blocked"
         return self.get_string_with_colour(task.name, status)
 
+    def check_fast_from_dashboard(self):
+        """If a previous run was started with --fast (SIM(FAST) in pippin_status.txt),
+        turn --fast back on so a resubmission without --fast stays consistent."""
+        if get_config().get("FAST") or not os.path.exists(self.dashboard):
+            return
+        try:
+            with open(self.dashboard) as f:
+                was_fast = any(line.startswith("SIM(FAST)") for line in f)
+        except OSError:
+            return
+        if was_fast:
+            get_config()["FAST"] = True
+
+    def get_stage_label(self, name):
+        if name == "SIM" and get_config().get("FAST"):
+            return "SIM(FAST)"
+        return name
+
     def get_dashboard_line(self, stage, tasks, prnt=True):
         strings = [self.get_task_dashboard(task) for task in tasks]
         line_width = 160
@@ -344,7 +362,7 @@ class Manager:
         for name, task_class in zip(Manager.stages, Manager.task_order):
             tasks = self.get_subtasks(task_class, all_tasks)
             if tasks:
-                self.logger.info(self.get_dashboard_line(name, tasks))
+                self.logger.info(self.get_dashboard_line(self.get_stage_label(name), tasks))
 
         self.logger.info("-------------------")
         try:
@@ -360,7 +378,7 @@ class Manager:
                 for name, task_class in zip(Manager.stages, Manager.task_order):
                     tasks = self.get_subtasks(task_class, all_tasks)
                     if tasks:
-                        f.write(self.get_dashboard_line(name, tasks, False) + "\n")
+                        f.write(self.get_dashboard_line(self.get_stage_label(name), tasks, False) + "\n")
         except:
             self.logger.warning(f"Error opening {self.dashboard}")
 
