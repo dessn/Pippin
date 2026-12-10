@@ -1,3 +1,4 @@
+import glob
 import os
 import subprocess
 import time
@@ -316,8 +317,20 @@ class Manager:
 
     def check_fast_from_dashboard(self):
         """If a previous run was started with --fast (SIM(FAST) in pippin_status.txt),
-        turn --fast back on so a resubmission without --fast stays consistent."""
+        turn --fast back on so a resubmission without --fast stays consistent.
+
+        This is only done if the 1_SIM output is being reused. If 1_SIM is going to be
+        rerun (output directory deleted, or --start SIM or earlier), the stale
+        SIM(FAST) flag in pippin_status.txt is ignored so --fast does not persist.
+        Call after set_start()."""
         if get_config().get("FAST") or not os.path.exists(self.dashboard):
+            return
+        sim_index = self.stages.index("SIM")
+        if self.start is not None and self.start <= sim_index:
+            self.logger.info("Restarting from 1_SIM: ignoring --fast from previous run")
+            return
+        if not glob.glob(os.path.join(self.output_dir, "*_SIM")):
+            self.logger.info("No 1_SIM output directory found: ignoring --fast from previous run")
             return
         try:
             with open(self.dashboard) as f:

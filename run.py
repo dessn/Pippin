@@ -212,12 +212,13 @@ def run(args):
     if args.start is not None:
         args.refresh = True
     # --fast only affects 1_SIM (read in SNANASimulation._run); not part of the hash.
-    # If a previous run used --fast (SIM(FAST) in pippin_status.txt), it is re-enabled automatically.
+    # If a previous run used --fast (SIM(FAST) in pippin_status.txt), it is re-enabled automatically
+    # only when 1_SIM output is reused (not if 1_SIM was deleted or --start SIM/earlier).
     if args.fast:
         get_config()["FAST"] = True
-    else:
-        manager.check_fast_from_dashboard()
     manager.set_start(args.start)
+    if not args.fast:
+        manager.check_fast_from_dashboard()
     manager.set_finish(args.finish)
     manager.set_force_refresh(args.refresh)
     manager.set_force_ignore_stage(args.ignore)
